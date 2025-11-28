@@ -1,0 +1,19 @@
+from __future__ import annotations
+
+import os
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    TELEGRAM_BOT_TOKEN: str
+    # Default to local SQLite for dev/test; override in .env for Postgres
+    DATABASE_URL: str = "sqlite:///./data/tarazban.db"
+    TZ: str = "Asia/Tehran"
+
+    AI_PROVIDER: str = "none"  # none|openai
+    OPENAI_API_KEY: str | None = None
+
+    model_config = SettingsConfigDict(env_file='.env', env_ignore_empty=True)
+
+
+settings = Settings()  # type: ignore

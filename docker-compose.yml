@@ -1,0 +1,20 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tarazban-postgres
+    environment:
+      POSTGRES_DB: tarazban_db
+      POSTGRES_USER: tarazban_user
+      POSTGRES_PASSWORD: yourpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tarazban_user -d tarazban_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  pgdata:
