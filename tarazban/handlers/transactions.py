@@ -18,14 +18,14 @@ _stt = SpeechToText()
 @router.message(F.voice)
 async def handle_voice(message: Message):
     if not _stt.available():
-        await message.answer("تبدیل گفتار فعال نیست. لطفا متن ارسال کنید یا AI را پیکربندی کنید.")
+        await message.answer(_stt.unavailable_message())
         return
     file = await message.bot.get_file(message.voice.file_id)
     content = await message.bot.download_file(file.file_path)
     data = content.read()
     text = _stt.transcribe_bytes(data, filename="voice.ogg")
     if not text:
-        await message.answer("متاسفانه نتوانستم صدا را متن‌سازی کنم.")
+        await message.answer(_stt.error_message())
         return
     await handle_text_impl(message, text)
 
@@ -36,6 +36,11 @@ async def handle_text(message: Message):
 
 
 async def handle_text_impl(message: Message, text: str):
+    # Ask AI to produce compact response for debug/logging
+    formatted = _ai.get_formatted_summary(text)
+    if formatted:
+        await message.answer(formatted)
+
     parsed = None
     if _ai.available():
         parsed = _ai.parse_transaction(text)

@@ -20,7 +20,7 @@ _MULTIPLIERS = {
     "میلیارد": 1_000_000_000,
 }
 
-_CURRENCY_WORDS = {"تومان", "توما", "ریال", "rial", "toman", "irr"}
+_CURRENCY_WORDS = {"تومان", "تومن", "توما", "ریال", "rial", "toman", "tomaan", "irr"}
 
 _INCOME_HINTS = {"درآمد", "حقوق", "salary", "ورودی", "+"}
 _EXPENSE_HINTS = {"خرج", "هزینه", "پرداخت", "-"}
@@ -63,17 +63,19 @@ def normalize_digits(text: str) -> str:
 
 
 def parse_amount(text: str) -> Optional[int]:
+    # Normalize common joiners and zero-width characters
+    t = re.sub(r"[\u200c\u200f]", "", text)
     # Extract first number possibly with separators (spaces, commas)
-    m = re.search(r"(\d{1,3}(?:[ ,\u200c]?\d{3})*|\d+)", text)
+    m = re.search(r"(\d{1,3}(?:[ ,\.]?\d{3})*|\d+)", t)
     if not m:
         return None
     raw = m.group(1)
-    raw = re.sub(r"[ ,\u200c]", "", raw)
+    raw = re.sub(r"[ ,\.\u200c]", "", raw)
 
     amount = int(raw)
 
     # Look around for multipliers like هزار/میلیون
-    window = text[max(0, m.start()-10): m.end()+10]
+    window = t[max(0, m.start()-12): m.end()+12]
     for k, mul in _MULTIPLIERS.items():
         if k in window:
             amount *= mul
@@ -91,8 +93,11 @@ def infer_type(text: str) -> TxType:
 
 
 def detect_currency(text: str) -> str:
-    if "ریال" in text.lower() or "rial" in text.lower() or "irr" in text.lower():
+    lower = text.lower()
+    if "ریال" in lower or "rial" in lower or "irr" in lower:
         return "IRR"
+    if any(w in lower for w in ["تومان", "تومن", "toman", "tomaan"]):
+        return "TOMAN"
     return _DEFAULT_CURRENCY
 
 
@@ -114,5 +119,5 @@ def parse_text_entry(text: str) -> Optional[ParsedTransaction]:
     category = guess_category(t)
 
     # Description = input text stripped of amount/currency keywords, best-effort
-    desc = re.sub(r"\s*(تومان|توما|ریال|rial|irr)\s*", " ", t, flags=re.IGNORECASE)
+    desc = re.sub(r"\s*(تومان|تومن|توما|ریال|rial|irr|toman|tomaan)\s*", " ", t, flags=re.IGNORECASE)
     return ParsedTransaction(type=tx_type, amount=amount, currency=currency, category=category, description=desc.strip())

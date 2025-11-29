@@ -16,5 +16,32 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+  app:
+    build: .
+    container_name: tarazban-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Load from .env file if present
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:///./data/tarazban.db}
+      TZ: ${TZ:-Asia/Tehran}
+      AI_PROVIDER: ${AI_PROVIDER:-none}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      PROVIDER_URL: ${PROVIDER_URL}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL}
+      ASSEMBLYAI_API_KEY: ${ASSEMBLYAI_API_KEY}
+      ASSEMBLYAI_USE_LEMUR: ${ASSEMBLYAI_USE_LEMUR:-false}
+      # Proxy variables (optional): set in your shell or .env
+      HTTP_PROXY: ${HTTP_PROXY}
+      HTTPS_PROXY: ${HTTPS_PROXY}
+      NO_PROXY: ${NO_PROXY}
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
 volumes:
   pgdata:
