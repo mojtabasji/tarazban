@@ -34,9 +34,9 @@ services:
       ASSEMBLYAI_API_KEY: ${ASSEMBLYAI_API_KEY}
       ASSEMBLYAI_USE_LEMUR: ${ASSEMBLYAI_USE_LEMUR:-false}
       # Proxy variables (optional): set in your shell or .env
-      HTTP_PROXY: ${HTTP_PROXY}
-      HTTPS_PROXY: ${HTTPS_PROXY}
-      NO_PROXY: ${NO_PROXY}
+      HTTP_PROXY: http://v2ray:8080
+      HTTPS_PROXY: http://v2ray:8080
+      NO_PROXY: "postgres,localhost,127.0.0.1"
     volumes:
       - ./logs:/app/logs
       - ./data:/app/data
