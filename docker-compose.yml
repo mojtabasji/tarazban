@@ -4,18 +4,18 @@ services:
     image: postgres:16-alpine
     container_name: tarazban-postgres
     environment:
-      POSTGRES_DB: tarazban_db
-      POSTGRES_USER: tarazban_user
-      POSTGRES_PASSWORD: yourpassword
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tarazban_user -d tarazban_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - tarazban-net
   app:
     build: .
     container_name: tarazban-app
@@ -25,7 +25,7 @@ services:
     environment:
       # Load from .env file if present
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
-      DATABASE_URL: ${DATABASE_URL:-sqlite:///./data/tarazban.db}
+      DATABASE_URL: ${DATABASE_URL}
       TZ: ${TZ:-Asia/Tehran}
       AI_PROVIDER: ${AI_PROVIDER:-none}
       OPENAI_API_KEY: ${OPENAI_API_KEY}
@@ -43,5 +43,10 @@ services:
     ports:
       - "8080:8080"
     restart: unless-stopped
+    networks:
+      - tarazban-net
 volumes:
   pgdata:
+networks:
+  tarazban-net:
+    driver: bridge
