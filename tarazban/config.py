@@ -17,10 +17,11 @@ class Settings(BaseSettings):
     ASSEMBLYAI_API_KEY: str | None = None
     ASSEMBLYAI_USE_LEMUR: bool = False
 
-    model_config = SettingsConfigDict(env_file='.env', env_ignore_empty=True)
-    
-    class Config:
-        extra = "allow"  # This will allow extra fields
+    model_config = SettingsConfigDict(
+        env_file='.env',
+        env_ignore_empty=True,
+        extra="allow",
+    )
 
 
 settings = Settings()  # type: ignore
